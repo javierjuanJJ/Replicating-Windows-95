@@ -73,6 +73,65 @@
                 -1px -1px gray inset,
                 1px 1px black;
         }
+
+        /* Layout del contenedor usando Grid Template Areas */
+        .container {
+            display: grid;
+            /* Define 3 columnas: aside, main, main */
+            grid-template-areas:
+                "header header header"
+                "aside main main"
+                "footer footer footer";
+            /* [30, 31] */
+        }
+
+        header {
+            grid-area: header;
+        }
+
+        aside {
+            grid-area: aside;
+        }
+
+        main {
+            grid-area: main;
+        }
+
+        footer {
+            grid-area: footer;
+        }
+
+        aside {
+            background-color: silver;
+            width: 52px;
+            /* Ancho fijo para la barra lateral [32] */
+            display: flex;
+            flex-wrap: wrap;
+            /* Permite que los botones se envuelvan si es necesario [32] */
+            justify-content: center;
+        }
+
+        aside button {
+            width: 24px;
+            height: 24px;
+            margin: 1px;
+            /* Separación entre botones [12] */
+            /* Configuración para mostrar iconos pixelados [33] */
+            image-rendering: pixelated;
+            background-repeat: no-repeat;
+            background-position: center;
+            background-size: 18px 18px;
+            /* Ajuste del tamaño del icono [6] */
+        }
+
+        /* Ejemplo de botón con icono (se aplica el icono vía JS o más CSS) */
+        #erase-button {
+            background-image: url('icons/erase.png');
+        }
+
+        #clear-button {
+            background-image: url('icons/trash.png');
+        }
     </style>
 
     <!-- Script type="module" permite usar import/export y es 'defer' por defecto -->
@@ -93,7 +152,15 @@
                 <button>Help</button>
             </nav>
         </header>
-
+        <aside>
+            <!-- Botones de herramientas con IDs para la lógica JS -->
+            <button id="draw-button" title="Pincel"></button>
+            <button id="erase-button" title="Borrar"></button>
+            <button id="rectangle-button" title="Rectángulo"></button>
+            <button id="ellipse-button" title="Elipse"></button>
+            <button id="picker-button" title="Capturar Color"></button>
+            <button id="clear-button" title="Limpiar Dibujo"></button>
+        </aside>
         <main>
             <canvas id="canvas" width="300" height="200"></canvas>
         </main>

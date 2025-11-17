@@ -104,3 +104,56 @@ function handle_change_color(event) {
     context.strokeStyle = newColor; // Aplicar el color al estilo de trazo [29]
 }
 
+
+
+const $clearButton = $('#clear-button');
+$clearButton.addEventListener('click', clearCanvas);
+
+function clearCanvas() {
+    // Borra el rectángulo desde 0,0 hasta el ancho y alto total del Canvas [34]
+    context.clearRect(0, 0, $canvas.width, $canvas.height); 
+}
+
+// Recuperación de botones de herramienta
+const $drawButton = $('#draw-button');
+const $rectangleButton = $('#rectangle-button');
+// ... (otros botones)
+
+$drawButton.addEventListener('click', () => setMode(modes.draw, $drawButton));
+$rectangleButton.addEventListener('click', () => setMode(modes.rectangle, $rectangleButton));
+
+function setMode(newMode, buttonToActivate) {
+    previousMode = mode; // Guarda el modo anterior [17]
+    mode = newMode; // Actualiza el estado del modo [35]
+
+    // 1. Limpiar el botón activo actual (para asegurar que solo uno tiene la clase 'active') [35]
+    const $activeButton = $('.active');
+    if ($activeButton) {
+        $activeButton.classList.remove('active');
+    }
+
+    // 2. Activar el nuevo botón
+    if (buttonToActivate) {
+        buttonToActivate.classList.add('active'); // Aplicar el estilo de hundido [36]
+    }
+    
+    // 3. Configurar el contexto/cursor según el modo [37]
+    if (mode === modes.draw || mode === modes.rectangle) {
+        // Restaurar estado de dibujo por defecto [38]
+        context.globalCompositeOperation = 'source-over'; 
+        context.strokeStyle = $colorPicker.value;
+        context.lineWidth = 2;
+        $canvas.style.cursor = 'crosshair'; // Cursor para dibujar [39]
+        return;
+    }
+    
+    if (mode === modes.erase) {
+        // Usar composite operation para eliminar el contenido [38]
+        context.globalCompositeOperation = 'destination-out'; 
+        context.lineWidth = 20; 
+        $canvas.style.cursor = 'url(cursorese_iris.png), auto'; // Cursor personalizado (ejemplo) [40]
+        return;
+    }
+    
+    // ... (otros modos)
+}

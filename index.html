@@ -37,7 +37,26 @@
 
 <body>
     <div class="container">
-        <!-- El contenido principal de la UI irá aquí -->
+        <header>
+            <img src="icons/paint.png" alt="Paint Icon"> 
+            <h1>Paint</h1>
+            <nav>
+                <button>File</button>
+                <button>Edit</button>
+                <button>View</button>
+                <button>Image</button>
+                <button>Options</button>
+                <button>Help</button>
+            </nav>
+        </header>
+    
+        <main>
+            <canvas id="canvas" width="300" height="200"></canvas>
+        </main>
+        
+        <footer>
+            <input type="color" id="color-picker" value="#000000"> 
+        </footer>
     </div>
 </body>
 

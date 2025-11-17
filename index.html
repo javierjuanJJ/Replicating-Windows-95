@@ -1,16 +1,44 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>paint.js</title>
-    
+
+    <style>
+        /* Reset CSS */
+        * {
+            box-sizing: border-box;
+            /* Incluye padding y border en el width/height [2] */
+        }
+
+        body {
+            background: #222;
+            /* Color de fondo [3] */
+            max-width: 900px;
+            margin: 0 auto;
+            /* Centrado [3] */
+            font-family: Arial, sans-serif;
+            /* Intenta usar Arial [2] */
+        }
+
+        .container {
+            border: 1px solid #888880;
+            /* Borde del contenedor [5] */
+            display: grid;
+            /* Usado para el layout principal [6] */
+        }
+    </style>
+
     <!-- Script type="module" permite usar import/export y es 'defer' por defecto -->
-    <script type="module" src="paint.js"></script> 
+    <script type="module" src="paint.js"></script>
 </head>
+
 <body>
     <div class="container">
         <!-- El contenido principal de la UI irá aquí -->
     </div>
 </body>
+
 </html>

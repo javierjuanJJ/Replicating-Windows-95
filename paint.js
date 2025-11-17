@@ -157,3 +157,38 @@ function setMode(newMode, buttonToActivate) {
     
     // ... (otros modos)
 }
+
+
+function draw(event) {
+    if (!isDrawing) return;
+    
+    // ... (Modo draw)
+    
+    if (mode === modes.rectangle) {
+        const { offset_x, offset_y } = event;
+        
+        // 1. Calcular ancho y alto
+        let width = offset_x - startX; 
+        let height = offset_y - startY; 
+        
+        // 2. Lógica para el Cuadrado Perfecto (si Shift está pulsado) [42]
+        if (isShiftPressed) {
+            const sideLength = Math.min(Math.abs(width), Math.abs(height)); // Obtener el lado mínimo [42]
+            
+            // Asignar el sideLength manteniendo el signo para la dirección [43]
+            width = width > 0 ? sideLength : -sideLength; 
+            height = height > 0 ? sideLength : -sideLength; 
+        }
+
+        // 3. Restaurar el snapshot (para evitar que se dibujen múltiples rectángulos a la vez) [44, 45]
+        context.putImageData(image_data, 0, 0); 
+
+        // 4. Dibujar el rectángulo [46]
+        context.beginPath(); 
+        context.rect(startX, startY, width, height); // Posición inicial (X, Y), ancho, alto [46]
+        context.stroke(); 
+        
+        return;
+    }
+}
+

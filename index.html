@@ -29,6 +29,50 @@
             display: grid;
             /* Usado para el layout principal [6] */
         }
+
+
+        /* Estilos para el título y encabezado */
+        header {
+            background-color: silver;
+            /* Color base típico de Windows [9] */
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+        }
+
+        header img {
+            width: 16px;
+            height: auto;
+        }
+
+        /* Estilos para el Canvas */
+        #canvas {
+            background-color: white;
+            /* Para que el canvas sea visible [8] */
+        }
+
+        /* Estilos para botones para simular efecto 3D de Windows */
+        button {
+            background: transparent;
+            /* Box Shadow complejo para simular bordes múltiples y efecto 3D [10, 11] */
+            box-shadow:
+                1px 1px black,
+                /* Sombra derecha/abajo */
+                -1px -1px gray inset,
+                /* Sombra interna (gris) */
+                1px 1px white inset;
+            /* Sombra interna (blanco) */
+        }
+
+        /* Estilo para simular el botón presionado/activo (cambio de bordes) [12] */
+        button.active {
+            box-shadow:
+                1px 1px white inset,
+                /* Se invierten los colores para hundir [12] */
+                -1px -1px gray inset,
+                1px 1px black;
+        }
     </style>
 
     <!-- Script type="module" permite usar import/export y es 'defer' por defecto -->
@@ -38,7 +82,7 @@
 <body>
     <div class="container">
         <header>
-            <img src="icons/paint.png" alt="Paint Icon"> 
+            <img src="icons/paint.png" alt="Paint Icon">
             <h1>Paint</h1>
             <nav>
                 <button>File</button>
@@ -49,13 +93,13 @@
                 <button>Help</button>
             </nav>
         </header>
-    
+
         <main>
             <canvas id="canvas" width="300" height="200"></canvas>
         </main>
-        
+
         <footer>
-            <input type="color" id="color-picker" value="#000000"> 
+            <input type="color" id="color-picker" value="#000000">
         </footer>
     </div>
 </body>

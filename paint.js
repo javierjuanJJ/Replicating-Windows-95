@@ -192,3 +192,24 @@ function draw(event) {
     }
 }
 
+function draw(event) {
+    if (!isDrawing) return;
+    
+    if (mode === modes.draw || mode === modes.erase) { 
+        // Esta lógica se aplica tanto al modo draw como al modo erase, 
+        // ya que el borrado es "pintar" con la operación 'destination-out' [48].
+        
+        context.beginPath(); 
+        context.moveTo(lastX, lastY); 
+        
+        const { offset_x, offset_y } = event;
+        context.lineTo(offset_x, offset_y); 
+        context.stroke(); 
+
+        [lastX, lastY] = [offset_x, offset_y]; 
+        
+        return;
+    }
+    
+    // ... (Modo rectangle)
+}

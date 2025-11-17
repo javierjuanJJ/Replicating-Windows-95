@@ -38,3 +38,69 @@ $canvas.addEventListener('mouseleave', stopDrawing);
 // Eventos del teclado [19]
 document.addEventListener('keydown', handleKeydown);
 document.addEventListener('keyup', handleKeyup);
+
+
+function startDrawing(event) {
+    isDrawing = true; // Empieza a dibujar [20]
+
+    // Recuperar coordenadas (Offset X/Y da la posición dentro del elemento) [22, 23]
+    const { offsetX, offsetY } = event;
+
+    // Guardar coordenadas iniciales y últimas conocidas [23]
+    [startX, startY] = [offset_x, offset_y];
+    [lastX, lastY] = [offset_x, offset_y];
+
+    // Tomar snapshot del Canvas (necesario para herramientas como rectángulo) [16]
+    image_data = context.getImageData(0, 0, $canvas.width, $canvas.height);
+}
+
+function stopDrawing() {
+    isDrawing = false; // Detiene el dibujo [24]
+}
+
+function draw(event) {
+    if (!isDrawing) return; // Solo dibuja si se está haciendo clic [25]
+
+    // Comprobación de modos [26]
+    if (mode === modes.draw) {
+        // Modo Pincel/Línea
+        context.beginPath(); // Comenzar un nuevo trazado [21]
+        context.moveTo(lastX, lastY); // Mover el trazado a la última posición conocida [21]
+
+        const { offset_x, offset_y } = event;
+        context.lineTo(offset_x, offset_y); // Dibujar línea hasta la nueva coordenada [21]
+        context.stroke(); // Ejecutar el dibujo de la línea [27]
+
+        // Actualizar las últimas coordenadas para que el trazo siga el ratón [27]
+        [lastX, lastY] = [offset_x, offset_y];
+
+        // Ajustar el estilo (ej: grosor) [24]
+        context.lineWidth = 1;
+
+        return;
+    }
+
+    // ... (Otros modos como rectángulo/borrador)
+}
+
+function handleKeydown(event) {
+    if (event.key === 'Shift') {
+        isShiftPressed = true;
+    }
+}
+
+function handleKeyup(event) {
+    if (event.key === 'Shift') {
+        isShiftPressed = false;
+    }
+}
+
+
+$colorPicker.addEventListener('change', handle_change_color); // Escucha cuando el color cambia [28]
+
+function handle_change_color(event) {
+    // El valor del color se obtiene directamente del input [29]
+    const newColor = $colorPicker.value; 
+    context.strokeStyle = newColor; // Aplicar el color al estilo de trazo [29]
+}
+

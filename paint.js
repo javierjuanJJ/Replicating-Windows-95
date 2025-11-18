@@ -100,7 +100,7 @@ $colorPicker.addEventListener('change', handle_change_color); // Escucha cuando 
 
 function handle_change_color(event) {
     // El valor del color se obtiene directamente del input [29]
-    const newColor = $colorPicker.value; 
+    const newColor = $colorPicker.value;
     context.strokeStyle = newColor; // Aplicar el color al estilo de trazo [29]
 }
 
@@ -111,7 +111,7 @@ $clearButton.addEventListener('click', clearCanvas);
 
 function clearCanvas() {
     // Borra el rectángulo desde 0,0 hasta el ancho y alto total del Canvas [34]
-    context.clearRect(0, 0, $canvas.width, $canvas.height); 
+    context.clearRect(0, 0, $canvas.width, $canvas.height);
 }
 
 // Recuperación de botones de herramienta
@@ -136,80 +136,131 @@ function setMode(newMode, buttonToActivate) {
     if (buttonToActivate) {
         buttonToActivate.classList.add('active'); // Aplicar el estilo de hundido [36]
     }
-    
+
     // 3. Configurar el contexto/cursor según el modo [37]
     if (mode === modes.draw || mode === modes.rectangle) {
         // Restaurar estado de dibujo por defecto [38]
-        context.globalCompositeOperation = 'source-over'; 
+        context.globalCompositeOperation = 'source-over';
         context.strokeStyle = $colorPicker.value;
         context.lineWidth = 2;
         $canvas.style.cursor = 'crosshair'; // Cursor para dibujar [39]
         return;
     }
-    
+
     if (mode === modes.erase) {
         // Usar composite operation para eliminar el contenido [38]
-        context.globalCompositeOperation = 'destination-out'; 
-        context.lineWidth = 20; 
+        context.globalCompositeOperation = 'destination-out';
+        context.lineWidth = 20;
         $canvas.style.cursor = 'url(cursorese_iris.png), auto'; // Cursor personalizado (ejemplo) [40]
         return;
     }
-    
+
     // ... (otros modos)
 }
 
 
 function draw(event) {
     if (!isDrawing) return;
-    
+
     // ... (Modo draw)
-    
+
     if (mode === modes.rectangle) {
         const { offset_x, offset_y } = event;
-        
+
         // 1. Calcular ancho y alto
-        let width = offset_x - startX; 
-        let height = offset_y - startY; 
-        
+        let width = offset_x - startX;
+        let height = offset_y - startY;
+
         // 2. Lógica para el Cuadrado Perfecto (si Shift está pulsado) [42]
         if (isShiftPressed) {
             const sideLength = Math.min(Math.abs(width), Math.abs(height)); // Obtener el lado mínimo [42]
-            
+
             // Asignar el sideLength manteniendo el signo para la dirección [43]
-            width = width > 0 ? sideLength : -sideLength; 
-            height = height > 0 ? sideLength : -sideLength; 
+            width = width > 0 ? sideLength : -sideLength;
+            height = height > 0 ? sideLength : -sideLength;
         }
 
         // 3. Restaurar el snapshot (para evitar que se dibujen múltiples rectángulos a la vez) [44, 45]
-        context.putImageData(image_data, 0, 0); 
+        context.putImageData(image_data, 0, 0);
 
         // 4. Dibujar el rectángulo [46]
-        context.beginPath(); 
+        context.beginPath();
         context.rect(startX, startY, width, height); // Posición inicial (X, Y), ancho, alto [46]
-        context.stroke(); 
-        
+        context.stroke();
+
         return;
     }
 }
 
 function draw(event) {
     if (!isDrawing) return;
-    
-    if (mode === modes.draw || mode === modes.erase) { 
+
+    if (mode === modes.draw || mode === modes.erase) {
         // Esta lógica se aplica tanto al modo draw como al modo erase, 
         // ya que el borrado es "pintar" con la operación 'destination-out' [48].
-        
-        context.beginPath(); 
-        context.moveTo(lastX, lastY); 
-        
-        const { offset_x, offset_y } = event;
-        context.lineTo(offset_x, offset_y); 
-        context.stroke(); 
 
-        [lastX, lastY] = [offset_x, offset_y]; 
-        
+        context.beginPath();
+        context.moveTo(lastX, lastY);
+
+        const { offset_x, offset_y } = event;
+        context.lineTo(offset_x, offset_y);
+        context.stroke();
+
+        [lastX, lastY] = [offset_x, offset_y];
+
         return;
     }
-    
-    // ... (Modo rectangle)
+
+    const $pickerButton = $('#picker-button');
+    $pickerButton.addEventListener('click', () => setMode(modes.picker, $pickerButton));
+
+    // Comprobación de soporte y manejo de botón (ej. deshabilitar si no hay soporte) [50, 51]
+    if (typeof window.EyeDropper !== 'undefined') {
+        // Si hay soporte, quitar el estado de disable
+        $pickerButton.removeAttribute('disabled');
+        $pickerButton.style.opacity = 1;
+        $pickerButton.style.pointerEvents = 'auto';
+    } else {
+        // Si no hay soporte (ej. Firefox), deshabilitar [49]
+        $pickerButton.setAttribute('disabled', true);
+        $pickerButton.style.opacity = 0.5;
+        $pickerButton.style.pointerEvents = 'none';
+    }
+
+    function setMode(newMode, buttonToActivate) {
+        // ... (Lógica de limpieza y activación de botón)
+
+        if (mode === modes.picker) {
+            $canvas.style.cursor = 'cell'; // Cursor de ejemplo para picker [37]
+
+            // Ejecutar el EyeDropper [52]
+            showEyeDropper();
+            return;
+        }
+        // ...
+    }
+
+    async function showEyeDropper() {
+        try {
+            const eyeDropper = new EyeDropper();
+            // Esperar a que el usuario elija un color [52]
+            const { sRGBHex: color } = await eyeDropper.open();
+
+            // 1. Aplicar el nuevo color al contexto de dibujo
+            context.strokeStyle = color;
+
+            // 2. Sincronizar el input de color con el color elegido [17]
+            $colorPicker.value = color;
+
+            // 3. Volver al modo anterior automáticamente [53]
+            setMode(previousMode, $(`#${previousMode}-button`));
+
+        } catch (error) {
+            // Manejo de error o si el usuario cancela [52]
+            console.error("Eyedropper cancelled or failed.");
+            setMode(previousMode, $(`#${previousMode}-button`));
+        }
+    }
 }
+
+
